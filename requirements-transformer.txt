@@ -1,0 +1,6 @@
+# OPTIONAL transformer upgrade (USE_TRANSFORMER=true). Large download (~1-2 GB with torch).
+-r requirements.txt
+torch>=2.2
+transformers>=4.46
+datasets>=2.18
+accelerate>=0.28

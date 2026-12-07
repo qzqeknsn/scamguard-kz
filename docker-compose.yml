@@ -1,0 +1,26 @@
+# docker compose up --build
+#   backend -> http://localhost:8000 (API + web demo)
+#   bot     -> needs BOT_TOKEN in .env
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SCAM_THRESHOLD=${SCAM_THRESHOLD:-0.5}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  bot:
+    build: .
+    command: ["python", "-m", "bot.bot"]
+    env_file: .env
+    environment:
+      - API_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,54 @@
+# On every push to main: run the tests (Python 3.11), then publish the web demo
+# to GitHub Pages. On Pages the demo runs the Python code in the browser (Pyodide),
+# so no backend server is needed.
+name: Test and deploy web demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python train.py
+      - run: python evaluate.py
+      - run: pytest -q
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the static site
+        run: |
+          mkdir -p _site/py/app _site/py/data
+          cp web/index.html _site/
+          cp app/__init__.py app/config.py app/preprocess.py app/language.py \
+             app/rules.py app/pipeline.py app/predictor.py app/browser.py _site/py/app/
+          cp data/dataset.csv _site/py/data/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

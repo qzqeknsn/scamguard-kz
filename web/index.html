@@ -1,0 +1,289 @@
+<!doctype html>
+<!--
+  ScamGuard KZ — web demo. Plain HTML + CSS + JavaScript, no build step.
+  Served by the backend at http://localhost:8000/ ; can also be opened as a file
+  (it then calls http://localhost:8000). Override the API with ?api=http://host:port
+
+  On GitHub Pages (or with ?engine=browser) there is no backend: the same Python
+  code from app/ runs inside the browser with Pyodide, and the model is trained
+  on data/dataset.csv when the page opens. Nothing is sent to any server.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScamGuard KZ</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --text: #1c2430; --muted: #667085; --line: #e3e7ee;
+      --accent: #1f5eff; --scam: #d92d20; --scam-bg: #fef3f2; --safe: #079455; --safe-bg: #ecfdf3;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1318; --card: #171c23; --text: #e8ecf2; --muted: #98a2b3; --line: #2a313b;
+              --scam-bg: #2a1513; --safe-bg: #0f2419; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: var(--bg); color: var(--text); }
+    main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .sub { color: var(--muted); margin: 4px 0 20px; }
+    .langs { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .langs button { border: 0; background: transparent; color: var(--text); padding: 6px 12px;
+                    font: inherit; font-size: .85rem; cursor: pointer; }
+    .langs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 16px; }
+    textarea { width: 100%; min-height: 130px; resize: vertical; border: 1px solid var(--line);
+               border-radius: 10px; padding: 12px; font: inherit; color: var(--text);
+               background: transparent; }
+    textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+    .check { background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+             padding: 10px 22px; font: inherit; font-weight: 600; cursor: pointer; }
+    .check:disabled { opacity: .6; cursor: wait; }
+    .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+    h2 { font-size: .95rem; color: var(--muted); font-weight: 600; margin: 24px 0 8px; }
+    .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .example { text-align: left; border: 1px solid var(--line); background: var(--card);
+               color: var(--text); border-radius: 10px; padding: 10px; font: inherit;
+               font-size: .85rem; cursor: pointer; }
+    .example span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+                    overflow: hidden; }
+    .example:hover { border-color: var(--accent); }
+    .example b { display: block; font-size: .75rem; color: var(--muted); }
+    #result { margin-top: 20px; }
+    .verdict { border-left: 6px solid; }
+    .verdict.scam { border-left-color: var(--scam); background: var(--scam-bg); }
+    .verdict.safe { border-left-color: var(--safe); background: var(--safe-bg); }
+    .verdict h3 { margin: 0 0 4px; font-size: 1.25rem; }
+    .meta { color: var(--muted); font-size: .9rem; }
+    .bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar span { display: block; height: 100%; border-radius: 999px; transition: width .4s; }
+    .scam .bar span { background: var(--scam); } .safe .bar span { background: var(--safe); }
+    .verdict ul { margin: 8px 0; padding-left: 20px; }
+    .note { font-size: .85rem; color: var(--muted); margin: 10px 0 0; }
+    .error { color: var(--scam); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🛡 ScamGuard KZ</h1>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="ru">RU</button><button data-lang="kk">KZ</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+  <p class="sub" data-t="subtitle"></p>
+
+  <div class="card">
+    <label for="msg" class="meta" data-t="label"></label>
+    <textarea id="msg" maxlength="5000"></textarea>
+    <div class="row">
+      <button id="check" class="check" data-t="check"></button>
+      <span class="count" id="count">0 / 5000</span>
+    </div>
+    <p class="meta" id="status" aria-live="polite"></p>
+  </div>
+
+  <div id="result" aria-live="polite"></div>
+
+  <h2 data-t="examples"></h2>
+  <div class="examples" id="examples"></div>
+</main>
+
+<script>
+// ---- API location: same server, or localhost:8000 when opened as a file -----------
+const params = new URLSearchParams(location.search);
+const API = params.get("api") || (location.protocol.startsWith("http") ? "" : "http://localhost:8000");
+// No backend on GitHub Pages -> run the Python code in the browser (Pyodide).
+const BROWSER = params.get("engine") === "browser" ||
+  (location.hostname.endsWith("github.io") && !params.get("api"));
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.28.0/full/";
+// Python files the browser needs (copied next to the page into py/ by the deploy workflow).
+const PY_FILES = ["app/__init__.py", "app/config.py", "app/preprocess.py", "app/language.py",
+                  "app/rules.py", "app/pipeline.py", "app/predictor.py", "app/browser.py",
+                  "data/dataset.csv"];
+
+// ---- UI texts -------------------------------------------------------------------
+const UI = {
+  ru: { subtitle: "Проверьте, похоже ли SMS или сообщение в мессенджере на мошенничество.",
+        label: "Вставьте текст сообщения", check: "Проверить", examples: "Примеры — нажмите, чтобы вставить",
+        placeholder: "Например: «Служба безопасности банка: срочно назовите код из SMS…»",
+        scam: "🔴 Скорее всего мошенничество", safe: "🟢 Выглядит безопасно", confidence: "Уверенность",
+        type: "Тип", reasons: "Почему", empty: "Введите текст сообщения.", fail: "Сервер недоступен. Запущен ли backend?",
+        loading: "⏳ Загружаю модель в браузер (первый раз ~15–30 с)…", ready: "🔒 Проверка работает прямо в браузере — текст никуда не отправляется.", pyfail: "Не удалось загрузить модель в браузере. Обновите страницу.",
+        reminder: "Это второе мнение, а не доказательство. Проверьте, связавшись с банком или отправителем напрямую.",
+        types: { bank_security: "фейковая служба безопасности банка", prize_payout: "фейковый выигрыш / выплата",
+                 delivery: "фейковая доставка", hijacked_account: "взломанный аккаунт знакомого", other: "другое" } },
+  kk: { subtitle: "SMS не мессенджердегі хабарлама алаяқтыққа ұқсай ма — тексеріңіз.",
+        label: "Хабарлама мәтінін қойыңыз", check: "Тексеру", examples: "Мысалдар — қою үшін басыңыз",
+        placeholder: "Мысалы: «Банк қауіпсіздік қызметі: SMS кодты шұғыл айтыңыз…»",
+        scam: "🔴 Алаяқтық болуы ықтимал", safe: "🟢 Қауіпсіз сияқты", confidence: "Сенімділік",
+        type: "Түрі", reasons: "Себебі", empty: "Хабарлама мәтінін енгізіңіз.", fail: "Сервер қолжетімсіз. Backend іске қосылды ма?",
+        loading: "⏳ Модель браузерге жүктелуде (алғаш рет ~15–30 с)…", ready: "🔒 Тексеру браузерде жүреді — мәтін ешқайда жіберілмейді.", pyfail: "Модельді браузерге жүктеу мүмкін болмады. Бетті жаңартыңыз.",
+        reminder: "Бұл дәлел емес, екінші пікір ғана. Банкпен не жіберушімен тікелей байланысып тексеріңіз.",
+        types: { bank_security: "жалған банк қауіпсіздік қызметі", prize_payout: "жалған ұтыс / төлем",
+                 delivery: "жалған жеткізу", hijacked_account: "танысыңыздың бұзылған аккаунты", other: "басқа" } },
+  en: { subtitle: "Check whether an SMS or messenger message looks like a scam.",
+        label: "Paste the message text", check: "Check", examples: "Examples — click to paste",
+        placeholder: "e.g. “Bank security: tell us the SMS code urgently…”",
+        scam: "🔴 Likely scam", safe: "🟢 Looks safe", confidence: "Confidence",
+        type: "Type", reasons: "Why", empty: "Please enter a message.", fail: "Server unreachable. Is the backend running?",
+        loading: "⏳ Loading the model in your browser (first time ~15–30 s)…", ready: "🔒 Checks run in your browser — the text is not sent anywhere.", pyfail: "Could not load the model in the browser. Please reload the page.",
+        reminder: "This is a second opinion, not proof. Verify with your bank or contact.",
+        types: { bank_security: "fake bank security", prize_payout: "fake prize / payout",
+                 delivery: "fake delivery", hijacked_account: "friend's hijacked account", other: "other" } },
+};
+
+// ---- 6 invented example messages (2 per language) ---------------------------------
+const EXAMPLES = [
+  { tag: "RU", text: "Служба безопасности Kaspi: по вашей карте подозрительная операция на 89 000 ₸. Срочно назовите код из SMS, чтобы отменить." },
+  { tag: "RU", text: "Kaspi.kz: Покупка 3 450 ₸, Magnum. Доступно 48 200 ₸" },
+  { tag: "KZ", text: "Құттықтаймыз! Сіз 300 000 ₸ ұтып алдыңыз. Жүлдені алу үшін өтіңіз: bit.ly/sylyk-kz" },
+  { tag: "KZ", text: "Растау коды: 2846. Кодты ешкімге айтпаңыз." },
+  { tag: "EN", text: "Your parcel is on hold. Pay the 1.50 USD redelivery fee within 24 hours: kazpost-track.top" },
+  { tag: "EN", text: "Hi! Are we still on for dinner at 7?" },
+];
+
+let lang = localStorage.getItem("sg-lang") || "ru";
+let statusKey = "";                          // "loading" | "ready" | "" (re-translated on switch)
+let lastResult = null;                       // re-render the card when the language changes
+const $ = (id) => document.getElementById(id);
+
+function setLang(newLang) {
+  lang = newLang;
+  localStorage.setItem("sg-lang", lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = UI[lang][el.dataset.t]; });
+  document.querySelectorAll(".langs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("msg").placeholder = UI[lang].placeholder;
+  setStatus(statusKey);
+  if (lastResult) check();                   // reasons come from the API in the chosen language
+}
+
+function renderExamples() {
+  $("examples").innerHTML = "";
+  EXAMPLES.forEach((ex) => {
+    const btn = document.createElement("button");
+    btn.className = "example";
+    const tag = document.createElement("b"); tag.textContent = ex.tag;
+    const text = document.createElement("span"); text.textContent = ex.text;  // text, not HTML
+    btn.append(tag, text);
+    btn.onclick = () => { $("msg").value = ex.text; updateCount(); check(); };
+    $("examples").append(btn);
+  });
+}
+
+function setStatus(key) {
+  statusKey = key;
+  $("status").textContent = key ? UI[lang][key] : "";
+}
+
+// ---- In-browser engine (Pyodide) ------------------------------------------------
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.append(s);
+  });
+}
+
+let pythonReady = null;                      // Promise -> predict_json(text, lang)
+function startPython() {
+  pythonReady ??= (async () => {
+    setStatus("loading");
+    await loadScript(PYODIDE + "pyodide.js");
+    const py = await loadPyodide({ indexURL: PYODIDE });
+    await py.loadPackage("scikit-learn");     // also brings numpy, scipy, joblib
+    py.FS.mkdirTree("/sg/app"); py.FS.mkdirTree("/sg/data");
+    for (const file of PY_FILES) {
+      const res = await fetch(`py/${file}`);
+      if (!res.ok) throw new Error(`missing py/${file}`);
+      py.FS.writeFile(`/sg/${file}`, await res.text());
+    }
+    py.runPython('import sys, os; sys.path.insert(0, "/sg"); os.chdir("/sg")');
+    py.runPython("from app.browser import load; load()");   // trains the model (~1-2 s)
+    setStatus("ready");
+    return py.pyimport("app.browser").predict_json;
+  })();
+  return pythonReady;
+}
+
+// One check: in the browser (Pyodide) or via the backend API.
+async function runCheck(text) {
+  if (BROWSER) {
+    const predictJson = await startPython();
+    return JSON.parse(predictJson(text, lang));
+  }
+  const res = await fetch(`${API}/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function updateCount() { $("count").textContent = `${$("msg").value.length} / 5000`; }
+
+// Build the result card with DOM methods (textContent), never with raw HTML from the API.
+function renderResult(r) {
+  const t = UI[lang];
+  const card = document.createElement("div");
+  card.className = `card verdict ${r.label}`;
+  const pct = Math.round(r.confidence * 100);
+
+  const h3 = document.createElement("h3"); h3.textContent = t[r.label];
+  const meta = document.createElement("div"); meta.className = "meta";
+  meta.textContent = `${t.confidence}: ${pct}%` + (r.scam_type ? ` · ${t.type}: ${t.types[r.scam_type]}` : "");
+  const bar = document.createElement("div"); bar.className = "bar";
+  bar.setAttribute("role", "meter"); bar.setAttribute("aria-valuenow", pct);
+  bar.setAttribute("aria-valuemin", 0); bar.setAttribute("aria-valuemax", 100);
+  const fill = document.createElement("span"); fill.style.width = "0%"; bar.append(fill);
+  const reasonsTitle = document.createElement("strong"); reasonsTitle.textContent = `${t.reasons}:`;
+  const ul = document.createElement("ul");
+  [...r.reasons, ...(r.notes || [])].forEach((reason) => {
+    const li = document.createElement("li"); li.textContent = reason; ul.append(li);
+  });
+  const note = document.createElement("p"); note.className = "note"; note.textContent = "ℹ️ " + t.reminder;
+
+  card.append(h3, meta, bar, reasonsTitle, ul, note);
+  $("result").replaceChildren(card);
+  requestAnimationFrame(() => { fill.style.width = pct + "%"; });
+}
+
+function showError(message) {
+  const p = document.createElement("p"); p.className = "error"; p.textContent = message;
+  $("result").replaceChildren(p);
+}
+
+async function check() {
+  const text = $("msg").value.trim();
+  if (!text) { lastResult = null; showError(UI[lang].empty); return; }
+  $("check").disabled = true;
+  try {
+    lastResult = await runCheck(text);
+    renderResult(lastResult);
+  } catch (err) {
+    console.error(err);
+    lastResult = null;
+    showError(BROWSER ? UI[lang].pyfail : UI[lang].fail);
+  } finally {
+    $("check").disabled = false;
+  }
+}
+
+// ---- Wire up ------------------------------------------------------------------
+document.querySelectorAll(".langs button").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+$("check").onclick = check;
+$("msg").addEventListener("input", updateCount);
+$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(); });
+renderExamples();
+setLang(lang);
+if (BROWSER) startPython().catch((err) => { console.error(err); showError(UI[lang].pyfail); });
+</script>
+</body>
+</html>

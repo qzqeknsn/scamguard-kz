@@ -1,0 +1,71 @@
+text,label,language,scam_type,source
+"Служба безопасности Kaspi Bank: зафиксирована подозрительная операция на 150 000 тг. Срочно назовите код из SMS оператору, чтобы отменить перевод.",scam,ru,bank_security,real
+Ваша карта заблокирована! Для разблокировки перейдите по ссылке kaspi-unlock.top и введите данные карты.,scam,ru,bank_security,real
+Поздравляем! Вы выиграли iPhone в розыгрыше Halyk. Оплатите доставку 2000 тг по ссылке bit.ly/halyk-priz,scam,ru,prize_payout,real
+"Вам положена социальная выплата 85 000 тг от государства. Получите выплату на egov-vyplata.site, нужен номер карты и CVV.",scam,ru,prize_payout,real
+Казпочта: ваша посылка задержана на складе. Оплатите доставку 490 тг в течение 24 часов: kazpost-delivery.info,scam,ru,delivery,real
+"Привет, это я. Срочно нужны деньги, скинь 20000 на карту 4400 4300 0000 0001, верну завтра",scam,ru,hijacked_account,real
+"Проголосуй, пожалуйста, за мою племянницу в конкурсе, там надо войти через номер телефона и ввести код: vote-konkurs.online",scam,ru,hijacked_account,real
+Ваш аккаунт Jusan будет заблокирован. Подтвердите личность по ссылке jusan-verify.xyz немедленно,scam,ru,bank_security,synthetic
+"Мы из отдела безопасности банка. На вас пытаются оформить кредит. Продиктуйте код, который придёт в SMS.",scam,ru,bank_security,synthetic
+Возврат налога 32 500 тг. Для получения оплатите комиссию 990 тг: tinyurl.com/nalog-kz,scam,ru,prize_payout,synthetic
+Ваш заказ CDEK не может быть доставлен. Требуется доплата 350 тг: cdek-kz.click,scam,ru,delivery,synthetic
+Инвестируйте 50 000 тг и получайте 15% в день! Пишите в WhatsApp +7 700 000 00 11,scam,ru,other,synthetic
+Құттықтаймыз! Сіз Kaspi ұтысында 500 000 теңге ұтып алдыңыз. Сыйлықты алу үшін сілтемеге өтіңіз: kaspi-sylyk.top,scam,kk,prize_payout,real
+Kaspi қауіпсіздік қызметі: сіздің картаңызда күдікті операция. Шұғыл түрде SMS кодты айтыңыз.,scam,kk,bank_security,real
+Сіздің сәлемдемеңіз қоймада тұр. Жеткізу ақысын 500 тг төлеңіз: bit.ly/qazpost-kz,scam,kk,delivery,real
+"Сәлем, ақша керек боп тұр, 15000 салып жібере аласың ба? Ертең қайтарам",scam,kk,hijacked_account,real
+"Мемлекеттік әлеуметтік төлем 70 000 теңге. Төлем аласыз, карта нөмірін және CVV жіберіңіз.",scam,kk,prize_payout,synthetic
+"Halyk: сіздің шотыңыз бұғатталады. Дереу ha1yk-bank.online сайтына кіріп, құпия сөзді енгізіңіз.",scam,kk,bank_security,synthetic
+"Конкурста менің қызыма дауыс беріңізші, сілтеме: golos-konkurs.xyz, телефон нөміріңізді жазып, кодты енгізіңіз",scam,kk,hijacked_account,synthetic
+Өтемақы алу үшін комиссия 1000 тг төлеңіз. Сілтеме: cutt.ly/otemaky,scam,kk,prize_payout,synthetic
+Kaspi Bank security team: suspicious transaction detected. Reply with the SMS code immediately to cancel it.,scam,en,bank_security,real
+Congratulations! You have won a $1000 gift card. Claim your prize here: bit.ly/claim-gift-kz,scam,en,prize_payout,real
+Your parcel is on hold. Pay the redelivery fee of 1.99 USD within 24 hours: parcel-redeliver.top,scam,en,delivery,real
+"Hi mom, this is my new number. My phone broke, can you send me 50000 tg urgently?",scam,en,hijacked_account,real
+Your account has been suspended. Verify your card details at secure-halyk.com to restore access.,scam,en,bank_security,synthetic
+"You are eligible for a payment of 120,000 KZT from the government. Pay a small processing fee to receive it.",scam,en,prize_payout,synthetic
+"Crypto opportunity: double your money in 7 days, send USDT to our manager now",scam,en,other,synthetic
+"DHL: delivery failed. A customs fee of 800 KZT is required, pay at dhl-kz-track.info",scam,en,delivery,synthetic
+Сіздің посылкаңыз складта тұр. Доставка для оплаты 500 тг нужно оплатить по ссылке kazpost-oplata.site,scam,mixed,delivery,real
+"Kaspi: ваша карта бұғатталды, срочно кодты айтыңыз оператору",scam,mixed,bank_security,synthetic
+"Сәлем! Вы выиграли в розыгрыше, сыйлық алу үшін оплатите комиссию 990 тг",scam,mixed,prize_payout,synthetic
+"Займи 10 мың до завтра, ақша салып жібер на карту",scam,mixed,hijacked_account,synthetic
+"Kaspi.kz: Покупка 4 500 ₸, Magnum. Доступно 125 300 ₸",safe,ru,,real
+"Код подтверждения: 4821. Никому не сообщайте этот код, даже сотрудникам банка.",safe,ru,,real
+Halyk: зачисление зарплаты 350 000 ₸ на карту *0001,safe,ru,,real
+Ваш заказ №58213 передан в службу доставки. Отследить можно в приложении магазина.,safe,ru,,real
+Напоминаем: платёж по кредиту 25 000 ₸ до 15 числа. Оплатить можно в приложении Kaspi.kz,safe,ru,,real
+"Привет! Встречаемся в 7 у кинотеатра, не опаздывай",safe,ru,,real
+"Мама, я дома, всё хорошо. Позвоню вечером.",safe,ru,,synthetic
+Ваша запись к врачу подтверждена на 12.12 в 10:30. Поликлиника №5,safe,ru,,synthetic
+"Jusan: вход в приложение с нового устройства. Если это были не вы, позвоните по номеру на обороте карты.",safe,ru,,synthetic
+Скидка 20% на всё в выходные. Ждём вас в магазине!,safe,ru,,synthetic
+Kaspi.kz: 3 200 ₸ сатып алу. Қолжетімді 54 000 ₸,safe,kk,,real
+Растау коды: 7731. Кодты ешкімге айтпаңыз.,safe,kk,,real
+"Сәлем, ертең сабақ 9-да басталады, кешікпе",safe,kk,,real
+"Сіздің тапсырысыңыз жеткізілді. Рахмет, бізді таңдағаныңыз үшін!",safe,kk,,real
+Halyk: жалақы түсті 280 000 ₸,safe,kk,,synthetic
+"Анам айтты, кешке қонаққа барамыз",safe,kk,,synthetic
+eGov: сіздің анықтамаңыз дайын. Жеке кабинетте көре аласыз.,safe,kk,,synthetic
+Your verification code is 5512. Never share this code with anyone.,safe,en,,real
+Hi! Are we still on for lunch tomorrow at 1pm?,safe,en,,real
+Your order has been shipped and will arrive on Friday. Track it in the store app.,safe,en,,real
+"Payment of 12,000 KZT to your mobile operator received. Thank you!",safe,en,,real
+"Meeting moved to 3pm, see you in room 204",safe,en,,synthetic
+Your appointment at the dental clinic is confirmed for Monday 9:00,safe,en,,synthetic
+"Kaspi Bank: purchase 8,900 KZT at a grocery store. Available balance 40,100 KZT",safe,en,,synthetic
+"Сәлем, мама! Я задержусь на работе, кешке келемін",safe,mixed,,real
+Kaspi.kz: аударым 5 000 ₸ от Айгерим Б. Рахмет!,safe,mixed,,real
+"Ертең встреча в 10:00, ұмытпа презентацию",safe,mixed,,synthetic
+"Посылка доставлена в постамат, код для получения в приложении. Рахмет!",safe,mixed,,synthetic
+Ваш платеж за коммунальные услуги принят. Төлем қабылданды.,safe,mixed,,synthetic
+"Такси: водитель Арман приедет через 3 минуты, white car 123ABC02",safe,ru,,synthetic
+"Kaspi.kz: Ваш код для входа 3390. Никому его не говорите, сотрудники банка его не спрашивают.",safe,ru,,synthetic
+Halyk: перевод 15 000 ₸ получен от Ерлан С. Баланс 61 200 ₸,safe,ru,,synthetic
+Казпочта: ваше отправление прибыло в отделение №12. Получить можно с удостоверением личности.,safe,ru,,synthetic
+Jusan: кіру коды 6612. Оны ешкімге бермеңіз.,safe,kk,,synthetic
+Kaspi.kz: шотыңызға 20 000 ₸ түсті. Рахмет!,safe,kk,,synthetic
+"Halyk Bank: your one-time code is 9042. Do not share it with anyone, including bank staff.",safe,en,,synthetic
+"Your salary of 300,000 KZT has been credited to your card. Balance: 412,000 KZT",safe,en,,synthetic
+Kazpost: your parcel has arrived at post office 7. Bring your ID to collect it.,safe,en,,synthetic
