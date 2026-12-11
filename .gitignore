@@ -7,3 +7,4 @@ model.joblib
 model.metrics.json
 model.test_split.csv
 transformer_model/
+.DS_Store
