@@ -1,0 +1,5 @@
+# render outputs and intermediates (rebuilt by build/audio.py and build/render.py)
+build/out/
+vo/vo48.wav
+# Mixkit tracks may be used in videos but not redistributed as files; download "Ramp It Up" (Ahjay Stelino) from mixkit.co
+music/*.mp3

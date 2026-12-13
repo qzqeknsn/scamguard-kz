@@ -49,6 +49,12 @@ struct CheckView: View {
             .overlay(alignment: .bottom) { toastView }
         }
         .onChange(of: photo) { _, item in if let item { Task { await recognize(item) } } }
+        #if DEBUG
+        .task {
+            if let t = state.demoText { state.demoText = nil; text = t; try? await Task.sleep(for: .milliseconds(300)); runCheck() }
+            if let l = state.demoLink { state.demoLink = nil; link = l; checkLink() }
+        }
+        #endif
     }
 
     // MARK: Header

@@ -16,12 +16,19 @@ enum ExtensionSync {
 
     /// nil = unknown (status API failed).
     static func callDirectoryEnabled() async -> Bool? {
+        #if targetEnvironment(simulator)
+        return ProcessInfo.processInfo.environment["SG_DEMO"] != nil ? true : nil
+        #endif
         guard let s = try? await CXCallDirectoryManager.sharedInstance.enabledStatusForExtension(withIdentifier: callDirectoryID)
         else { return nil }
         return s == .enabled
     }
 
     static func safariEnabled() async -> Bool? {
+        // The simulator's SafariServices traps on this call (XPC misuse), so never ask there.
+        #if targetEnvironment(simulator)
+        return ProcessInfo.processInfo.environment["SG_DEMO"] != nil ? true : nil
+        #endif
         guard let s = try? await SFContentBlockerManager.stateOfContentBlocker(withIdentifier: safariID) else { return nil }
         return s.isEnabled
     }
